@@ -18,7 +18,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private final String[] names = {"فيسبوك", "إكس", "إنستغرام", "تيك توك"};
     private final String[] urls = {
-        "https://m.facebook.com",
+        "https://www.facebook.com",
         "https://x.com",
         "https://www.instagram.com",
         "https://www.tiktok.com"
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Toast.makeText(this, "نسخة 1.4 - وضع الكمبيوتر لتيك توك", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "نسخة 1.5 - وضع الكمبيوتر للجميع", Toast.LENGTH_LONG).show();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -90,12 +90,8 @@ public class MainActivity extends Activity {
             s.setSupportMultipleWindows(false);
             s.setJavaScriptCanOpenWindowsAutomatically(false);
 
-            // وضع الكمبيوتر الكامل لتيك توك وإكس
-            if (index == 1 || index == 3) {
-                s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
-            } else {
-                s.setUserAgentString("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36");
-            }
+            // وضع الكمبيوتر للجميع
+            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
 
             if (Build.VERSION.SDK_INT >= 21) {
                 CookieManager.getInstance().setAcceptCookie(true);
@@ -103,7 +99,6 @@ public class MainActivity extends Activity {
                 s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // إبقاء تسريع العتاد (لا نضبط LAYER_TYPE_SOFTWARE)
             w.setWebChromeClient(new WebChromeClient());
             w.setWebViewClient(new WebViewClient() {
                 @Override
