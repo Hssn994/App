@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         "https://m.facebook.com",
         "https://x.com",
         "https://www.instagram.com",
-        "https://www.tiktok.com/foryou"
+        "https://www.tiktok.com"
     };
     private final WebView[] views = new WebView[4];
     private FrameLayout container;
@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Toast.makeText(this, "نسخة 1.3 - إصلاح فيديو تيك توك", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, "نسخة 1.4 - وضع الكمبيوتر لتيك توك", Toast.LENGTH_LONG).show();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -86,49 +86,25 @@ public class MainActivity extends Activity {
             s.setSupportZoom(true);
             s.setBuiltInZoomControls(true);
             s.setDisplayZoomControls(false);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            s.setSupportMultipleWindows(false);
+            s.setJavaScriptCanOpenWindowsAutomatically(false);
 
-            // 1. السماح بتشغيل الفيديو تلقائياً بدون لمسة المستخدم
-            if (Build.VERSION.SDK_INT >= 17) {
-                s.setMediaPlaybackRequiresUserGesture(false);
-            }
-
-            // 2. تمكين النوافذ المتعددة لتيك توك (نوافذ تسجيل الدخول والتنبيهات)
-            s.setSupportMultipleWindows(true);
-            s.setJavaScriptCanOpenWindowsAutomatically(true);
-
-            // 3. استخدام UA مخصص لتيك توك (تابلت) لإخفاء WebView
-            if (index == 3) {
-                s.setUserAgentString("Mozilla/5.0 (Linux; Android 10; SM-T870) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
+            // وضع الكمبيوتر الكامل لتيك توك وإكس
+            if (index == 1 || index == 3) {
+                s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36");
             } else {
-                String ua = s.getUserAgentString();
-                if (ua != null) {
-                    ua = ua.replace("; wv", "").replace("Version/4.0 ", "");
-                    s.setUserAgentString(ua);
-                }
+                s.setUserAgentString("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36");
             }
 
-            // 4. السماح بتحميل المحتوى المختلط (HTTP داخل HTTPS)
             if (Build.VERSION.SDK_INT >= 21) {
                 CookieManager.getInstance().setAcceptCookie(true);
                 CookieManager.getInstance().setAcceptThirdPartyCookies(w, true);
                 s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
             }
 
-            // 5. تعطيل تسريع العتاد لهذا الـ WebView (يحل مشكلة الشاشة البيضاء بعد فيديوهين)
-            w.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-
-            w.setWebChromeClient(new WebChromeClient() {
-                @Override
-                public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
-                    WebView popup = new WebView(view.getContext());
-                    popup.setWebViewClient(new WebViewClient());
-                    WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
-                    transport.setWebView(popup);
-                    resultMsg.sendToTarget();
-                    return true;
-                }
-            });
-
+            // إبقاء تسريع العتاد (لا نضبط LAYER_TYPE_SOFTWARE)
+            w.setWebChromeClient(new WebChromeClient());
             w.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
